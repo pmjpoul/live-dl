@@ -1,0 +1,276 @@
+# Cost Optimization Configuration
+# 월 $100 이하 운영을 위한 인프라 최적화 설정
+
+# ===========================
+# 클라우드 인프라 (월 $30)
+# ===========================
+
+servers:
+  primary:
+    provider: hetzner  # 가성비 최고
+    type: cx11         # 1 vCPU, 2GB RAM
+    location: fsn1     # 독일 프랑크푸르트
+    cost: $4.51/month
+    specs:
+      cpu: 1 vCPU
+      ram: 2 GB
+      storage: 20 GB NVMe
+      traffic: 20 TB
+    
+  backup:
+    provider: oracle_cloud  # Always Free Tier
+    type: VM.Standard.E2.1.Micro
+    cost: $0/month  # 무료!
+    specs:
+      cpu: 1 OCPU
+      ram: 1 GB
+      storage: 50 GB
+      traffic: 10 TB
+
+database:
+  provider: supabase  # PostgreSQL
+  tier: free
+  cost: $0/month
+  limits:
+    storage: 500 MB
+    api_requests: 50000/month
+    bandwidth: 2 GB
+  
+  # 백업 옵션
+  backup:
+    provider: planetscale  # MySQL
+    tier: hobby
+    cost: $0/month
+    limits:
+      storage: 5 GB
+      rows_read: 1B/month
+      rows_written: 10M/month
+
+# ===========================
+# 블록체인 RPC (월 $0)
+# ===========================
+
+rpc_providers:
+  primary:
+    - provider: alchemy
+      tier: free
+      cost: $0/month
+      limits:
+        compute_units: 300M/month
+        chains:
+          - ethereum
+          - polygon
+          - arbitrum
+          - optimism
+          - base
+    
+    - provider: quicknode
+      tier: free
+      cost: $0/month
+      limits:
+        api_calls: 10M/month
+        chains:
+          - ethereum
+          - bsc
+          - avalanche
+  
+  fallback:
+    - provider: ankr
+      tier: free
+      cost: $0/month
+      limits:
+        requests: 100K/day
+    
+    - provider: public_rpc
+      urls:
+        base: https://mainnet.base.org
+        arbitrum: https://arb1.arbitrum.io/rpc
+        optimism: https://mainnet.optimism.io
+
+# ===========================
+# API 서비스 (월 $0)
+# ===========================
+
+apis:
+  social:
+    twitter:
+      tier: basic
+      cost: $0/month  # Rate limit 내 사용
+      limits:
+        tweets_read: 500K/month
+        rate_limit: 300 requests/15min
+    
+    # 대안: 무료 스크래핑
+    alternatives:
+      - nitter_instances  # Twitter 미러
+      - telegram_bot_api  # 무료
+      - discord_webhooks  # 무료
+
+  market_data:
+    coingecko:
+      tier: free
+      cost: $0/month
+      limits:
+        api_calls: 10K/month
+        rate_limit: 50 calls/minute
+    
+    dexscreener:
+      tier: free
+      cost: $0/month
+      limits:
+        api_calls: unlimited
+        rate_limit: 300 calls/minute
+
+  blockchain_data:
+    etherscan:
+      tier: free
+      cost: $0/month
+      limits:
+        api_calls: 100K/day
+        rate_limit: 5 calls/second
+    
+    dune_analytics:
+      tier: free
+      cost: $0/month
+      limits:
+        queries: public_only
+        api: not_available
+
+# ===========================
+# 모니터링 (월 $0)
+# ===========================
+
+monitoring:
+  metrics:
+    provider: prometheus
+    cost: $0/month  # 오픈소스
+    storage: local_disk
+  
+  visualization:
+    provider: grafana
+    cost: $0/month  # 오픈소스
+    dashboards:
+      - trading_performance
+      - system_health
+      - gas_tracker
+  
+  alerts:
+    provider: telegram_bot
+    cost: $0/month
+    channels:
+      - errors
+      - trades
+      - performance
+
+  logging:
+    provider: loki
+    cost: $0/month  # 오픈소스
+    retention: 7_days
+
+# ===========================
+# 가스비 최적화 (월 $50-60)
+# ===========================
+
+gas_optimization:
+  chains:
+    # Layer 2 우선 사용
+    base:
+      avg_gas_price: 0.001 gwei
+      tx_cost: ~$0.01
+      monthly_txs: 3000
+      monthly_cost: ~$30
+    
+    arbitrum:
+      avg_gas_price: 0.1 gwei
+      tx_cost: ~$0.05
+      monthly_txs: 400
+      monthly_cost: ~$20
+    
+    # 메인넷은 최소한으로
+    ethereum:
+      avg_gas_price: 20 gwei
+      tx_cost: ~$5
+      monthly_txs: 2  # 긴급시에만
+      monthly_cost: ~$10
+
+  strategies:
+    - use_layer2_primarily
+    - batch_transactions
+    - gas_price_prediction
+    - off_peak_hours_trading
+    - transaction_bundling
+
+# ===========================
+# 기타 서비스 (월 $1)
+# ===========================
+
+miscellaneous:
+  domain:
+    provider: namecheap
+    cost: $0.99/month
+    tld: .xyz
+  
+  cdn:
+    provider: cloudflare
+    tier: free
+    cost: $0/month
+    features:
+      - ddos_protection
+      - ssl_certificate
+      - caching
+  
+  ci_cd:
+    provider: github_actions
+    cost: $0/month  # 2000분 무료
+    limits:
+      minutes: 2000/month
+  
+  storage:
+    provider: backblaze_b2
+    tier: free
+    cost: $0/month
+    limits:
+      storage: 10 GB
+      bandwidth: 1 GB/day
+
+# ===========================
+# 총 월간 비용 요약
+# ===========================
+
+cost_summary:
+  infrastructure:
+    servers: $4.51
+    database: $0
+    total: $4.51
+  
+  blockchain:
+    rpc: $0
+    gas_fees: $50-60
+    total: $50-60
+  
+  services:
+    apis: $0
+    monitoring: $0
+    domain: $0.99
+    total: $0.99
+  
+  grand_total:
+    minimum: $55.50/month
+    maximum: $65.50/month
+    average: $60.50/month
+
+# ===========================
+# 비용 절감 팁
+# ===========================
+
+cost_saving_tips:
+  - use_free_tiers_maximally
+  - implement_caching_aggressively
+  - batch_blockchain_transactions
+  - use_layer2_for_most_trades
+  - monitor_and_optimize_gas_usage
+  - leverage_open_source_tools
+  - implement_circuit_breakers
+  - use_spot_instances_when_available
+  - compress_and_archive_old_data
+  - implement_rate_limiting
